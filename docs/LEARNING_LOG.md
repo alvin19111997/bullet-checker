@@ -111,3 +111,37 @@
 **Check:** rules score 70% on val_varied and 69% on the hard set, so val_varied is a fair stand-in for the hard set when choosing the best epoch, and the hard set stays untouched until the end.
 
 **Interview question:** Q: How did you guard against test leakage with synthetic data? A: Split by resume id, keep the hard set's scenarios out of the generator, fail the build if any training bullet copies a test bullet, and pick checkpoints on validation only.
+
+---
+
+## P4: the Kaggle training notebook
+
+`notebooks/train_lora.ipynb` (Qwen3-0.6B) and `notebooks/train_lora_1p7b.ipynb` (Qwen3-1.7B) clone the repo on Kaggle, then:
+1. **Zero-shot baseline:** the base model answers "backed / not_backed" with no training (thinking mode off).
+2. **LoRA fine-tune:** a 2-class classification head plus LoRA (rank 16, alpha 32, all attention and MLP projections), trained on train + train_varied (5,911 pairs) for 2 epochs; best epoch picked on val + val_varied.
+3. **Scores the frozen test sets once** (template test, hand-written hard), with per-error-type accuracy and a probability of "backed" per bullet.
+4. **Saves the adapter and results**, then measures CPU speed on a fresh copy of the model.
+
+**Why these choices:** a classification head means one forward pass and a probability (no text to parse; a stricter threshold can raise precision later). One GPU, because 2-GPU DataParallel hung in JobFit's A3. fp32 weights with fp16 autocast, because T4s have no bf16. `use_reentrant=False`, because gradient checkpointing with frozen base weights otherwise fails.
+
+## P4: first result (Qwen3-0.6B)
+
+Run `bullet-checker-lora-v2` on a Kaggle T4: 2 epochs, 16.1 minutes, 10.1M trainable parameters (1.7% of 606M).
+
+| Checker | Test (template) accuracy | Hard accuracy | Hard precision (backed) | Hard recall (backed) |
+|---|---|---|---|---|
+| Rules (no model) | 95.2% | 68.8% | 64.4% | 80.9% |
+| Qwen3-0.6B zero-shot | 33.3% | 49.0% | 49.0% | 100% |
+| **Qwen3-0.6B + LoRA** | **100%** | **86.5%** | **92.5%** | 78.7% |
+
+Hard set accuracy by error type (LoRA): skills_list_only 100%, unmentioned_tool 100%, other 100%, inflated_scope 88%, invented_number 85%, truly backed 79%.
+
+**Reading it:**
+- Zero-shot 0.6B said "backed" for every bullet, so its scores equal the share of backed bullets. A model this small can't do the task from a prompt.
+- LoRA lifts hard-set precision from 64% (rules) to 92.5%: when it says "backed", it's right 37 times out of 40. That matters most, because a wrong "backed" puts an untrue claim on a resume.
+- Its weakness is being too strict: 10 of 47 true bullets were flagged (79%), mostly rewordings and computed numbers. For this product that's the safer mistake.
+- Val accuracy was 99.9% but hard was 86.5%: generated data is easier than hand-written text. Report the hard number.
+
+**Bugs hit:**
+1. `warmup_ratio` was removed in transformers v5 → compute `warmup_steps` (5% of total steps).
+2. The run crashed in the last cell (CPU speed test): on the GPU, transformers had swapped RMSNorm for a Triton kernel (liger) that can't run on CPU tensors. Saving came after that cell, so the adapter was lost (numbers above are from the log). Fix: save first, test CPU speed on a fresh model loaded from the saved adapter, and catch errors so a CPU problem can't lose a run again.
