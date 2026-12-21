@@ -24,8 +24,11 @@ def main() -> None:
     sheet = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/test/to_label.csv"
     rows = pd.read_csv(sheet, dtype=str, keep_default_na=False, encoding="utf-8-sig").to_dict("records")
     raw = ROOT / "data/raw/test_candidates.jsonl"
-    cands = [Candidate.model_validate_json(line) for line in raw.read_text(encoding="utf-8").splitlines()
-             if line.strip()]
+    cands = [
+        Candidate.model_validate_json(line)
+        for line in raw.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     pairs, report = apply_labels(rows, cands)
     write_jsonl(pairs, ROOT / "data/test/test.jsonl")
     print(report)

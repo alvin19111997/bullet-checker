@@ -82,3 +82,20 @@
 3. Q: What did the rules baseline miss? A: Paraphrase and meaning: true rewordings that share a leadership word, and invented work with no named tool or number.
 
 **Bug hit (P3):** Groq's free tier allows only **100 requests per day** for gpt-oss-20b. The first run hit the limit after ~100 bullets and the 26 failures were counted as "not backed", which made Groq look worse than it is (87.3%, not a real number). Fix: answers are cached in `results/cache_*.json`, the run stops at the first 429, failed pairs are left out of the score (marked "incomplete"), and re-running the same command only calls Groq for the missing pairs.
+
+---
+
+## P3 (part 2): the hard test set
+
+**What we built:** `data/hard/hard_set.py`, 12 hand-written resumes in different formats (bullets with •, -, », *; "Skills:", "Tools I know:"; dates, numbers, contract roles), and 96 bullets (47 backed, 49 not), turned into `data/hard/test_hard.jsonl` by `scripts/build_hard_set.py`. `run_baselines.py --split hard` scores it.
+
+**What makes it hard:**
+- Backed bullets that **reword** or **compute** facts: "cut forecast error by a third" (MAPE 8.1% → 5.4%), "+162%" (8,000 → 21,000), "8 percentage points" (58% → 66%).
+- Not-backed bullets that **change meaning** without new names: "revenue" instead of "basket size", "deployed to production" when it was only a prototype, "8%" when it was 8 points.
+- Real leadership that *is* in the evidence ("Led incident reviews"), next to invented leadership.
+
+**Result:** the rules checker falls from **95% to 69% accuracy** and from **91% to 64% precision**. It gets 6% on skills_list_only (it can't tell a "Skills:" line from "Tools I know:") and 0% on "other" (meaning changes).
+
+**What this means:** the hard set is now the main test. The template training data probably won't be enough to learn this, so the next step is more varied training data.
+
+**Interview question:** Q: How did you know your first test set was too easy? A: A no-model rules baseline got 95% on it. I built a second set designed to break string matching, and the same rules dropped to 69%. That gap is the room the model has to earn.

@@ -110,10 +110,17 @@ def table(results: list[dict], split: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkers", nargs="+", default=["rules", "groq"], choices=["rules", "groq"])
-    ap.add_argument("--split", default="test", choices=["test", "val"])
+    ap.add_argument("--split", default="test", choices=["test", "val", "hard"])
     args = ap.parse_args()
 
-    path = ROOT / ("data/test/test.jsonl" if args.split == "test" else "data/train/val.jsonl")
+    path = (
+        ROOT
+        / {
+            "test": "data/test/test.jsonl",
+            "val": "data/train/val.jsonl",
+            "hard": "data/hard/test_hard.jsonl",
+        }[args.split]
+    )
     pairs = read_jsonl(path)
     makers = {"rules": RulesChecker, "groq": GroqChecker}
     out_dir = ROOT / "results"

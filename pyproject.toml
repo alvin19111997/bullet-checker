@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 [tool.ruff]
 line-length = 110
 src = ["src"]
+extend-exclude = ["data"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
