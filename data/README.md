@@ -19,3 +19,5 @@ Every file is JSON Lines: one `Pair` per line (see `src/bullet_checker/schema.py
 3. `python scripts/import_labels.py` writes the frozen `test/test.jsonl` and tells you how often you agreed with the planted label. Where you disagree, **your label wins**.
 
 **Round 1 (21 Dec):** the 126 candidates in `test/to_label.csv` (42 resumes × 1 faithful + 2 planted errors, shuffled) were drafted by Claude instead of Groq, in the same format. `make_test_candidates.py` is still the way to add more rows (e.g. from your own CV).
+
+**Labels (21 Dec):** Alvin was unwell, so Claude labelled all 126 rows (`test/labelled_by_claude.csv`, with a reason per row) and froze them as `test/test.jsonl`: 42 backed, 84 not backed. Because the same model wrote the bullets, these labels agree with the planted ones 126/126. **Limitation:** no independent human check yet. A human review of a sample (fill `alvin_agrees`, re-run `import_labels.py`) would make the test set stronger and should be reported in the README.
