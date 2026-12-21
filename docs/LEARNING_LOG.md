@@ -145,3 +145,24 @@ Hard set accuracy by error type (LoRA): skills_list_only 100%, unmentioned_tool 
 **Bugs hit:**
 1. `warmup_ratio` was removed in transformers v5 → compute `warmup_steps` (5% of total steps).
 2. The run crashed in the last cell (CPU speed test): on the GPU, transformers had swapped RMSNorm for a Triton kernel (liger) that can't run on CPU tensors. Saving came after that cell, so the adapter was lost (numbers above are from the log). Fix: save first, test CPU speed on a fresh model loaded from the saved adapter, and catch errors so a CPU problem can't lose a run again.
+
+## P4: final results (0.6B re-run and 1.7B)
+
+| Hard set (n=96) | Accuracy | Precision (backed) | Recall (backed) | CPU / bullet | Train time |
+|---|---|---|---|---|---|
+| Rules | 68.8% | 64.4% | 80.9% | ~0 | – |
+| 0.6B zero-shot | 49.0% | 49.0% | 100% | – | – |
+| 1.7B zero-shot | 82.3% | 77.8% | 89.4% | – | – |
+| 0.6B + LoRA | 85.4% | 94.6% | 74.5% | 1.1 s | 16 min |
+| **1.7B + LoRA** | **91.7%** | **95.3%** | **87.2%** | 3.2 s | 31 min |
+
+**What I learned:**
+- **Size matters more without training.** The 1.7B model already does the task reasonably from a prompt (82%); the 0.6B can't (it says "backed" to everything). After LoRA, the gap shrinks to 6 points.
+- **LoRA mostly buys precision and consistency.** 1.7B precision goes from 77.8% to 95.3%: zero-shot it lets 12 untrue bullets through, fine-tuned only 2.
+- **The trade-off for JobFit:** 1.7B is more accurate (it rejects fewer true bullets: recall 87% vs 75%) but 3x slower on CPU. Precision is the same (~95%). For a batch of 6–8 bullets, that's ~25 s on CPU vs ~8 s, against ~5 s per bullet on Groq's free tier today.
+- **Run-to-run noise:** two 0.6B runs with the same seed differed by ~1–2 points (GPU kernels aren't fully deterministic). With n=96, one bullet is ~1 point, so only bigger gaps mean something.
+
+**Interview questions:**
+1. Q: Why did you fine-tune instead of just prompting a bigger model? A: The 0.6B model can't do it from a prompt at all, and even 1.7B zero-shot let 22% of its "backed" answers through untrue. LoRA took precision to 95% with 1.7% of the weights trained in 31 minutes on a free GPU, and it runs locally at no cost per call.
+2. Q: 0.6B or 1.7B? A: Same precision (~95%); 1.7B has higher recall (87% vs 75%) but is 3x slower on CPU. If the checker runs on a GPU, or users wait for a batch anyway, 1.7B; on a small CPU server, 0.6B.
+3. Q: How sure are you of these numbers? A: The hard set has 96 bullets, so each one is about 1 point and two identical runs differed by ~1–2 points. The 1.7B vs rules gap (23 points) is real; a 1–2 point gap isn't.

@@ -15,7 +15,8 @@ Two frozen test sets, never used for training or model selection:
 | Qwen3-0.6B zero-shot | 49.0% | 49.0% | 100% | 65.7% | 153 | – |
 | Qwen3-0.6B + LoRA (run 1) | 86.5% | 92.5% | 78.7% | 85.1% | 119 | – |
 | **Qwen3-0.6B + LoRA (run 2, saved)** | **85.4%** | **94.6%** | 74.5% | 83.3% | 117 | 1,055 (2 threads) |
-| Qwen3-1.7B + LoRA | running | | | | | |
+| Qwen3-1.7B zero-shot | 82.3% | 77.8% | 89.4% | 83.2% | 220 | – |
+| **Qwen3-1.7B + LoRA** | **91.7%** | **95.3%** | **87.2%** | **91.1%** | 114 | 3,180 (2 threads) |
 | Groq gpt-oss-20b | pending (free tier: 100 requests/day) | | | | | |
 
 Accuracy per error type, hard set:
@@ -24,6 +25,7 @@ Accuracy per error type, hard set:
 |---|---|---|---|---|---|---|
 | Rules | 81% | 6% | 89% | 88% | 92% | 0% |
 | 0.6B + LoRA (run 2) | 74% | 100% | 100% | 88% | 92% | 100% |
+| 1.7B + LoRA | 87% | 100% | 100% | 100% | 85% | 100% |
 
 ## Template test set
 
@@ -32,11 +34,15 @@ Accuracy per error type, hard set:
 | Rules | 95.2% | 90.9% | 95.2% |
 | Qwen3-0.6B zero-shot | 33.3% | 33.3% | 100% |
 | Qwen3-0.6B + LoRA | 100% | 100% | 100% |
+| Qwen3-1.7B zero-shot | 42.1% | 36.5% | 100% |
+| Qwen3-1.7B + LoRA | 100% | 100% | 100% |
 
 ## Notes
 
 - Zero-shot 0.6B answered "backed" for every bullet (raw answers logged), so its scores equal the share of backed bullets.
 - The two 0.6B LoRA runs used the same seed, but GPU kernels aren't fully deterministic: accuracy 86.5% vs 85.4%, precision 92.5% vs 94.6%. Treat differences of ±2 points as noise (n=96).
 - Validation accuracy (generated data) was 99.9% while hard was ~86%: generated data is easier than hand-written text.
+- Zero-shot 1.7B is far better than 0.6B on the hard set (82.3% vs 49.0%) but poor on the template set (42.1%): it calls most template bullets backed. Fine-tuning fixes both.
+- 1.7B vs 0.6B after LoRA: +6 points accuracy and +13 points recall on the hard set at the same precision, but about 3x slower on CPU (3.2 s vs 1.1 s per bullet) and 2x longer to train (31 vs 16 minutes).
 - Training: 5,911 pairs, 2 epochs, LoRA rank 16, 10.1M trainable parameters (1.7%), 16 minutes on one Kaggle T4.
 - CPU latency was measured on Kaggle's 2-thread CPU, fp32, one bullet at a time.

@@ -1,8 +1,8 @@
 # Bullet Checker: a LoRA fine-tuned claim checker
 
-A small open LLM (Qwen3-0.6B / 1.7B), fine-tuned with LoRA, that decides whether a resume bullet is **backed** by the resume text it cites. Built to replace the Groq claim checker in [JobFit AI](https://github.com/alvin19111997/jobfit-ai), and evaluated against it on accuracy, speed and cost.
+A small open LLM (Qwen3-1.7B, also 0.6B), fine-tuned with LoRA, that decides whether a resume bullet is **backed** by the resume text it cites. Built to replace the Groq claim checker in [JobFit AI](https://github.com/alvin19111997/jobfit-ai), and evaluated against it on accuracy, speed and cost.
 
-> Status: P4 (training) in progress. 0.6B results below; 1.7B and Groq pending.
+> Status: P4 (training) done. Groq baseline pending (free-tier limit); P5 (JobFit integration) next.
 
 ## The task
 
@@ -20,8 +20,9 @@ On a hand-written **hard** test set (12 resumes, 96 bullets) that string rules c
 |---|---|---|---|---|---|
 | Rules only | 68.8% | 64.4% | 80.9% | ~0 | free |
 | Qwen3-0.6B zero-shot | 49.0% | 49.0% | 100% | – | free |
-| **Qwen3-0.6B + LoRA** | **85.4%** | **94.6%** | 74.5% | 1,055 | free |
-| Qwen3-1.7B + LoRA | running | | | | free |
+| Qwen3-0.6B + LoRA | 85.4% | 94.6% | 74.5% | 1,055 | free |
+| Qwen3-1.7B zero-shot | 82.3% | 77.8% | 89.4% | – | free |
+| **Qwen3-1.7B + LoRA** | **91.7%** | **95.3%** | **87.2%** | 3,180 | free |
 | Groq gpt-oss-20b (JobFit today) | pending | | | | |
 
 Full tables, per-error-type accuracy and notes: [evals/results.md](evals/results.md).
