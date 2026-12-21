@@ -99,3 +99,15 @@
 **What this means:** the hard set is now the main test. The template training data probably won't be enough to learn this, so the next step is more varied training data.
 
 **Interview question:** Q: How did you know your first test set was too easy? A: A no-model rules baseline got 95% on it. I built a second set designed to break string matching, and the same rules dropped to 69%. That gap is the room the model has to earn.
+
+---
+
+## P2b: varied training data
+
+**What we built:** `src/bullet_checker/varied.py`, a second generator. It writes 400 train resumes (4,428 pairs) and 60 val resumes (661 pairs) with varied layouts, bullet marks and skills headers ("Skills:", "Tools I know:", "Tech stack:", ...). Bullets restate facts truthfully (paraphrases, a computed % change, percentage points), or break them: a changed number, "8%" written for "8 percentage points", the wrong metric ("data-transfer spend" for "cloud spend"), the wrong stage ("now gating every release" for "still in pilot"), inflated roles over "Supported the team that...", a skills-list tool, or a tool that's nowhere in the resume.
+
+**A leakage bug I caught myself:** the first version of the varied scenarios copied the hard test set's situations (course player, email list, checkout flow...), because I wrote them right after the hard set. Training on them would have inflated the hard-set score. I rewrote all 21 scenarios with different situations, and `make_train_data.py` now refuses to run if any training bullet copies a hard-set bullet.
+
+**Check:** rules score 70% on val_varied and 69% on the hard set, so val_varied is a fair stand-in for the hard set when choosing the best epoch, and the hard set stays untouched until the end.
+
+**Interview question:** Q: How did you guard against test leakage with synthetic data? A: Split by resume id, keep the hard set's scenarios out of the generator, fail the build if any training bullet copies a test bullet, and pick checkpoints on validation only.
