@@ -10,3 +10,5 @@ outputs/
 *.safetensors
 *.bin
 .ipynb_checkpoints/
+/models/
+*.zip
