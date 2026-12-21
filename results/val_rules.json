@@ -13,10 +13,10 @@
     "unmentioned_tool": 0.9285714285714286
   },
   "checker": "rules",
-  "latency_ms_mean": 0.05433323183416031,
-  "latency_ms_p95": 0.10460999999395426,
+  "latency_ms_mean": 0.06112242214558469,
+  "latency_ms_p95": 0.1286990000011201,
   "cost_per_1k_usd": 0.0,
-  "failed_calls": 0,
+  "missing": 0,
   "predictions": {
     "g_c3304e4b3d": "not_backed",
     "g_10343e02ea": "not_backed",

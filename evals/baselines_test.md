@@ -1,8 +1,8 @@
-### Baselines on test (n=126)
+### Baselines on test
 
-| Checker | Precision (backed) | Recall (backed) | F1 | Accuracy | Mean ms | Cost / 1k bullets |
-|---|---|---|---|---|---|---|
-| rules | 90.9% | 95.2% | 93.0% | 95.2% | 0 | $0.000 |
+| Checker | n | Precision (backed) | Recall (backed) | F1 | Accuracy | Mean ms | Cost / 1k |
+|---|---|---|---|---|---|---|---|
+| rules | 126 | 90.9% | 95.2% | 93.0% | 95.2% | 0 | $0.000 |
 
 Accuracy per error type:
 

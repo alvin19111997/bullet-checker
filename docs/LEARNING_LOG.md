@@ -80,3 +80,5 @@
 1. Q: Why build a no-model baseline first? A: To know whether a model is needed at all. Here rules got 95% on the easy set, which showed the easy set was too easy.
 2. Q: Why is precision of "backed" the main metric? A: A false "backed" puts an untrue claim on someone's resume. A false "not backed" only costs them a bullet.
 3. Q: What did the rules baseline miss? A: Paraphrase and meaning: true rewordings that share a leadership word, and invented work with no named tool or number.
+
+**Bug hit (P3):** Groq's free tier allows only **100 requests per day** for gpt-oss-20b. The first run hit the limit after ~100 bullets and the 26 failures were counted as "not backed", which made Groq look worse than it is (87.3%, not a real number). Fix: answers are cached in `results/cache_*.json`, the run stops at the first 429, failed pairs are left out of the score (marked "incomplete"), and re-running the same command only calls Groq for the missing pairs.

@@ -1,8 +1,8 @@
-### Baselines on val (n=289)
+### Baselines on val
 
-| Checker | Precision (backed) | Recall (backed) | F1 | Accuracy | Mean ms | Cost / 1k bullets |
-|---|---|---|---|---|---|---|
-| rules | 90.7% | 96.3% | 93.4% | 96.2% | 0 | $0.000 |
+| Checker | n | Precision (backed) | Recall (backed) | F1 | Accuracy | Mean ms | Cost / 1k |
+|---|---|---|---|---|---|---|---|
+| rules | 289 | 90.7% | 96.3% | 93.4% | 96.2% | 0 | $0.000 |
 
 Accuracy per error type:
 
