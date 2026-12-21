@@ -14,6 +14,7 @@ from pydantic import BaseModel, ValidationError
 T = TypeVar("T", bound=BaseModel)
 
 _client: Any = None
+last_usage: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0}
 
 
 class LLMError(RuntimeError):
@@ -57,7 +58,15 @@ def _ask(system: str, user: str, temperature: float) -> str:
         reply = get_client().chat.completions.create(**kwargs)
     except Exception as exc:
         raise LLMError(f"Groq request failed: {exc}") from exc
+    usage = getattr(reply, "usage", None)
+    last_usage["prompt_tokens"] += int(getattr(usage, "prompt_tokens", 0) or 0)
+    last_usage["completion_tokens"] += int(getattr(usage, "completion_tokens", 0) or 0)
     return (reply.choices[0].message.content or "").strip()
+
+
+def reset_usage() -> None:
+    last_usage["prompt_tokens"] = 0
+    last_usage["completion_tokens"] = 0
 
 
 def generate_json(system: str, user: str, schema: type[T], temperature: float = 0.7) -> T:

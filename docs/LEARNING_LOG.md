@@ -63,3 +63,20 @@
 3. Q: How did you split the data? A: By CV, not by bullet, using JobFit's existing train/val/test split, with a script check that fails on any overlap.
 
 **Bugs hit:** "a Investment Analyst" → added a/an; random tools like "ML models using Figma" were too easy → domain tool lists per role; ruff E501 on the duty table → stored as (base, past) tuples so the formatter can wrap them.
+
+---
+
+## P3 (part 1): baselines
+
+**What we built:** `checkers.py` (a rules checker with no model, and a Groq LLM checker like JobFit's), `metrics.py` (precision/recall/F1 of "backed", accuracy, per-error-type accuracy, latency, cost), and `scripts/run_baselines.py`.
+
+**Rules checker:** flags (1) numbers not in the evidence, (2) a company after "at" that isn't in the evidence, (3) leadership words (led, head, company-wide...) not in the work history, (4) tool names that are only in the skills list or nowhere at all.
+
+**Finding (important, and honest):** the rules checker scores **95% accuracy and 91% precision on the test set** (96% on val). The JobFit resumes all follow one template ("Previously at X and Y, where I helped to... Core skills include..."), so simple string checks almost solve the task. Its few misses are telling: "Led full-cycle recruiting" (true, the duty starts with "lead") was flagged as inflated, and "Built email marketing automation flows" (no tool name, but invented work) passed.
+
+**What this means:** on template resumes a fine-tuned model can't show much over rules. The project needs a **hard test set**: natural, varied resumes, with bullets that reword facts (where rules wrongly fail) or invent work without naming a tool (where rules wrongly pass). That is the next step.
+
+**Interview questions:**
+1. Q: Why build a no-model baseline first? A: To know whether a model is needed at all. Here rules got 95% on the easy set, which showed the easy set was too easy.
+2. Q: Why is precision of "backed" the main metric? A: A false "backed" puts an untrue claim on someone's resume. A false "not backed" only costs them a bullet.
+3. Q: What did the rules baseline miss? A: Paraphrase and meaning: true rewordings that share a leadership word, and invented work with no named tool or number.
