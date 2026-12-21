@@ -37,3 +37,29 @@
 3. Q: How do you stop leakage between test and train? A: Split by CV, not by bullet. A cv_id in the test set never appears in training data.
 
 **My notes:**
+
+---
+
+## P1 (finished) and P2: test set frozen, training data generated
+
+**What we built:**
+- `data/test/test.jsonl`: 126 frozen test pairs (42 backed, 84 not backed). Labelled by Claude, with a reason per row in `labelled_by_claude.csv`.
+- `src/bullet_checker/generate.py` + `scripts/make_train_data.py`: a rule-based generator that writes 1,483 train and 289 val pairs from JobFit's train and val resumes, plus `data/DATA_REPORT.md`.
+
+**Why a rule-based generator (not an LLM):**
+- The label is known *by construction*: a backed bullet only uses a duty from the resume; a skills_list_only bullet adds a tool that is only in the skills list; and so on. No labelling noise, free, and reproducible from one seed.
+- skills_list_only and unmentioned_tool use the **same template** ("... using X"). The only difference is whether X is in the skills list or nowhere in the resume, so the model has to read the evidence instead of learning that "using" means not backed.
+- An extra "other" error (right duty, wrong company) teaches the model to check names too.
+
+**Leakage check:** the script refuses to write files if any cv_id appears in two splits. Train and val come from JobFit's train and val resumes; the test set comes from JobFit's test resumes.
+
+**Known limitation (say this in interviews):** train bullets are template-written, while test bullets are written more naturally. That gap is on purpose: it checks whether the model learned the *task* rather than the templates. If the fine-tuned model does well on val but poorly on test, that gap is the reason, and the fix is more varied training bullets (LLM paraphrases).
+
+**Data flow:** resume text → `parse_resume()` (role, years, companies, duties, skills) → `pairs_for()` → `Pair` with label and error type → `train.jsonl` / `val.jsonl`.
+
+**Interview questions:**
+1. Q: Why generate training data with rules? A: Labels are correct by construction, it's free, and it's reproducible. The trade-off is less variety, which the natural-language test set measures.
+2. Q: How did you stop the model learning shortcuts? A: Same template for backed-looking and not-backed tool claims, so only the evidence tells them apart; a wrong-company error; and both backed and invented "years of experience" bullets.
+3. Q: How did you split the data? A: By CV, not by bullet, using JobFit's existing train/val/test split, with a script check that fails on any overlap.
+
+**Bugs hit:** "a Investment Analyst" → added a/an; random tools like "ML models using Figma" were too easy → domain tool lists per role; ruff E501 on the duty table → stored as (base, past) tuples so the formatter can wrap them.
