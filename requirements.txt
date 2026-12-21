@@ -1,0 +1,5 @@
+pydantic>=2.6
+pandas>=2.1
+scikit-learn>=1.4
+groq>=0.9
+python-dotenv>=1.0

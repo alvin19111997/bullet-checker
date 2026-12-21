@@ -1,0 +1,7 @@
+# Installed on Kaggle for training and evaluation (P3, P4). Not needed locally.
+-r requirements.txt
+torch
+transformers>=4.51
+peft>=0.13
+datasets>=2.19
+accelerate>=0.33
