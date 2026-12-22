@@ -166,3 +166,11 @@ Hard set accuracy by error type (LoRA): skills_list_only 100%, unmentioned_tool 
 1. Q: Why did you fine-tune instead of just prompting a bigger model? A: The 0.6B model can't do it from a prompt at all, and even 1.7B zero-shot let 22% of its "backed" answers through untrue. LoRA took precision to 95% with 1.7% of the weights trained in 31 minutes on a free GPU, and it runs locally at no cost per call.
 2. Q: 0.6B or 1.7B? A: Same precision (~95%); 1.7B has higher recall (87% vs 75%) but is 3x slower on CPU. If the checker runs on a GPU, or users wait for a batch anyway, 1.7B; on a small CPU server, 0.6B.
 3. Q: How sure are you of these numbers? A: The hard set has 96 bullets, so each one is about 1 point and two identical runs differed by ~1–2 points. The 1.7B vs rules gap (23 points) is real; a 1–2 point gap isn't.
+
+## P3 finished (almost): the Groq baseline
+
+Groq gpt-oss-20b on the hard set, 90 of 96 bullets scored (the free tier allows 100 requests a day): **98.9% accuracy, 97.8% precision, 100% recall**. Its one miss: "Raised checkout completion by 8%" for a rise from 58% to 66% (8 percentage points, about 14% relative).
+
+**What this means (say it straight in interviews):** the fine-tuned Qwen3-1.7B (91.7% / 95.3%) does *not* beat a 20B model behind an API. It beats rules by 23 points and its own zero-shot self by 9. The reasons to run it anyway are cost (free), privacy (resumes stay on the machine), no rate limits, and speed on a GPU (~0.1 s vs ~6.6 s). A good default is to keep Groq and use the local checker when Groq is rate-limited or for privacy-sensitive users.
+
+**Interview question:** Q: Your fine-tuned model lost to Groq. Was the project worth it? A: Yes. I measured where a small local model stands: 92% accuracy, at 1.7% of weights trained in 31 minutes on a free GPU, with no per-call cost and no data leaving the machine. Knowing it trails a 20B API model by 7 points is exactly the information needed to choose between them. Next I'd close the gap with harder, more varied training data, which is where its errors are (true rewordings rejected, computed numbers).
