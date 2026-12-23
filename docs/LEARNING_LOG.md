@@ -174,3 +174,16 @@ Groq gpt-oss-20b on the hard set, 90 of 96 bullets scored (the free tier allows 
 **What this means (say it straight in interviews):** the fine-tuned Qwen3-1.7B (91.7% / 95.3%) does *not* beat a 20B model behind an API. It beats rules by 23 points and its own zero-shot self by 9. The reasons to run it anyway are cost (free), privacy (resumes stay on the machine), no rate limits, and speed on a GPU (~0.1 s vs ~6.6 s). A good default is to keep Groq and use the local checker when Groq is rate-limited or for privacy-sensitive users.
 
 **Interview question:** Q: Your fine-tuned model lost to Groq. Was the project worth it? A: Yes. I measured where a small local model stands: 92% accuracy, at 1.7% of weights trained in 31 minutes on a free GPU, with no per-call cost and no data leaving the machine. Knowing it trails a 20B API model by 7 points is exactly the information needed to choose between them. Next I'd close the gap with harder, more varied training data, which is where its errors are (true rewordings rejected, computed numbers).
+
+## P5 check: the model inside JobFit (23 Dec)
+
+Tailor on a Junior AI Engineer job with `CLAIM_CHECKER=local`, run twice (the writer LLM produces different bullets each run).
+- Run 1: 5 bullets, 4 judged correctly. One false flag at 0% on a bullet whose facts were all in the evidence ("...demonstrating expertise with embeddings").
+- Fix in JobFit: normalize the non-breaking hyphens (U+2011) the writer emits before checking; the checker never saw them in training.
+- Run 2: 5 bullets, all judged sensibly: 2 backed, 2 flagged by the model (FastAPI only in the Technologies list at 11%; "integrating a tool-calling agent" into the RAG pipeline at 0%), 1 flagged earlier by the rules (prompt engineering only in the skills list).
+- Takeaway: the model works end to end in the product, and it leans strict, as the hard-set recall (87%) predicted.
+
+## P6: write-up and CV
+
+- CV (Google Doc `Alvin_Walker_AI_Engineer`, one page): new project entry with two bullets, summary and skills updated (LoRA/PEFT, Hugging Face).
+- CV bullet: *Fine-tuned Qwen3-1.7B with LoRA (1.7% of weights, 31 min on a Kaggle T4) to check whether a resume bullet is backed by its evidence: 91.7% accuracy and 95.3% precision on a hand-written test set, vs 68.8% for rules.*

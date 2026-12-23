@@ -2,7 +2,7 @@
 
 A small open LLM (Qwen3-1.7B, also 0.6B), fine-tuned with LoRA, that decides whether a resume bullet is **backed** by the resume text it cites. Built to replace the Groq claim checker in [JobFit AI](https://github.com/alvin19111997/jobfit-ai), and evaluated against it on accuracy, speed and cost.
 
-> Status: training done; JobFit integration done (behind a switch). Groq baseline 90/96 scored; write-up next.
+> Status: done. Trained, evaluated against rules, zero-shot and Groq, and running inside JobFit behind `CLAIM_CHECKER=local`.
 
 **Honest headline:** fine-tuning lifts a 1.7B open model from 82% to 92% accuracy (precision 78% → 95%), but Groq's 20B model is still more accurate (99%). The local model's case is cost, privacy and no rate limits, not accuracy.
 
